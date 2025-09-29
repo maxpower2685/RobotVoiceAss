@@ -1,0 +1,8 @@
+## ~/Projects/esp32Prj/RobotVoiceAss/idf_component.yml
+
+dependencies:
+  # Modulo principale per TensorFlow Lite Micro su ESP
+  espressif/esp-tflite-micro: ">=1.3.4" 
+
+  # Librerie ottimizzate di supporto alle reti neurali per ESP
+  espressif/esp-nn: ">=1.1.2"

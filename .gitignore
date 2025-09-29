@@ -1,0 +1,16 @@
+# build artifacts
+build/
+*.bin
+*.elf
+*.map
+# idf config
+sdkconfig
+sdkconfig.old
+# IDE/editor
+.vscode/
+*.sw?
+# python envs
+.venv/
+# do not include secret keys
+*.pem
+*.key
