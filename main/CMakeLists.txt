@@ -11,6 +11,7 @@ idf_component_register(
     PRIV_REQUIRES spi_flash driver esp_timer test_data
     REQUIRES micro_ros_espidf_component 
     REQUIRES ros_task
+    REQUIRES app_task
     INCLUDE_DIRS ".")
 
     # Reduce the level of paranoia to be able to compile sources

@@ -24,6 +24,7 @@ limitations under the License.
 #include "main_functions.h"
 
 #include "ros_task.h"
+#include "app_task.h"
 #include "uros_network_interfaces.h"
 
 #define STACK_SIZE_TF (8 * 1024)
@@ -58,6 +59,17 @@ xTaskCreatePinnedToCore(
       ROS_TASK_STACK_SIZE,      /* Dimensione dello stack */
       NULL,                /* Parametri del task */
       ROS_TASK_PRIORITY,        /* Priorità del task */
+      NULL,    /* Puntatore all'handle del task */
+      0                    /* PIN TO CORE 0 */
+  );
+
+  // Per il task MicroROS (Task 2)
+xTaskCreatePinnedToCore(
+      (TaskFunction_t)&AppTask,       /* Nome della funzione del task */
+      APP_TASK_NAME,      /* Nome del task */
+      APP_TASK_STACK_SIZE,      /* Dimensione dello stack */
+      NULL,                /* Parametri del task */
+      APP_TASK_PRIORITY,        /* Priorità del task */
       NULL,    /* Puntatore all'handle del task */
       0                    /* PIN TO CORE 0 */
   );

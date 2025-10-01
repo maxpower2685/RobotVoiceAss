@@ -52,12 +52,12 @@ extern "C" {
 /**
  * @brief Default stack size for the ROS task (example).
  */
-#define ROS_TASK_STACK_SIZE    (32768U)
+#define ROS_TASK_STACK_SIZE    (15000U)
 
 /**
  * @brief Default priority for the ROS task (example).
  */
-#define ROS_TASK_PRIORITY      (5U)
+#define ROS_TASK_PRIORITY      (3U)
 
 /**
  * @brief Default name for the task (example).
