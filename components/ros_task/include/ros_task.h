@@ -39,7 +39,8 @@ extern "C" {
 #include <stddef.h>
 #include "freertos/FreeRTOS.h"   /**< Optional: only if API uses RTOS types */
 #include "freertos/task.h"       /**< Optional: for task function prototype */
-
+#include "freertos/queue.h"  /**< Optional: for queue types */
+#include "voice_ass_msg/msg/voice_ass_msg.h"
 /*==============================================================================
  2. External defines
 ==============================================================================*/
@@ -49,20 +50,7 @@ extern "C" {
  * These macros are part of the public API and can be used by callers.
  */
 
-/**
- * @brief Default stack size for the ROS task (example).
- */
-#define ROS_TASK_STACK_SIZE    (15000U)
 
-/**
- * @brief Default priority for the ROS task (example).
- */
-#define ROS_TASK_PRIORITY      (3U)
-
-/**
- * @brief Default name for the task (example).
- */
-#define ROS_TASK_NAME          "ros_task"
 
 /*==============================================================================
  3. External Typedefs
@@ -117,6 +105,22 @@ extern "C" {
  * @param[in] arg User-specified argument (can be NULL).
  */
 void RosTask(void *arg);
+
+/**
+ * @brief ROS task init function.
+ *
+ * Initialize the ROS task.
+ *
+ * @note This function is implemented here; its prototype must be in the public header.
+ */
+void RosTaskInit(void);
+
+/**
+ * @brief Get the queue handle used to send messages to the ROS task.
+ *
+ * @return QueueHandle_t Handle to the message queue.
+ */
+QueueHandle_t RosGetQueue(void);
 
 
 #ifdef __cplusplus

@@ -48,20 +48,7 @@ extern "C" {
  * These macros are part of the public API and can be used by callers.
  */
 
-/**
- * @brief Default stack size for the APPLICATION task (example).
- */
-#define APP_TASK_STACK_SIZE    (100U)
 
-/**
- * @brief Default priority for the APPLICATION task (example).
- */
-#define APP_TASK_PRIORITY      (5U)
-
-/**
- * @brief Default name for the task (example).
- */
-#define APP_TASK_NAME          "app_task"
 
 /*==============================================================================
  3. External Typedefs
@@ -119,6 +106,13 @@ void AppTask(void *arg);
  * @note This function is implemented here; its prototype must be in the public header.
  */
 void AppTaskInit(void);
+
+/**
+ * @brief Get the queue handle used to send messages to the application task.
+ *
+ * @return QueueHandle_t Handle to the message queue.
+ */
+QueueHandle_t AppGetQueue(void);
 
 
 #ifdef __cplusplus

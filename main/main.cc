@@ -52,27 +52,8 @@ extern "C" void app_main() {
       1                    /* PIN TO CORE 1 */
   );
 
-// Per il task MicroROS (Task 2)
-xTaskCreatePinnedToCore(
-      (TaskFunction_t)&RosTask,       /* Nome della funzione del task */
-      ROS_TASK_NAME,      /* Nome del task */
-      ROS_TASK_STACK_SIZE,      /* Dimensione dello stack */
-      NULL,                /* Parametri del task */
-      ROS_TASK_PRIORITY,        /* Priorità del task */
-      NULL,    /* Puntatore all'handle del task */
-      0                    /* PIN TO CORE 0 */
-  );
-
-  // Per il task MicroROS (Task 2)
-xTaskCreatePinnedToCore(
-      (TaskFunction_t)&AppTask,       /* Nome della funzione del task */
-      APP_TASK_NAME,      /* Nome del task */
-      APP_TASK_STACK_SIZE,      /* Dimensione dello stack */
-      NULL,                /* Parametri del task */
-      APP_TASK_PRIORITY,        /* Priorità del task */
-      NULL,    /* Puntatore all'handle del task */
-      0                    /* PIN TO CORE 0 */
-  );
+  RosTaskInit();
+  AppTaskInit();
 
   vTaskDelete(NULL);
 }

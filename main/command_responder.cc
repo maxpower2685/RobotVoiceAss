@@ -17,19 +17,28 @@ limitations under the License.
 #include "tensorflow/lite/micro/micro_log.h"
 #include "micro_model_settings.h"
 #include <string.h>
+#include <app_task.h>
 
 // The default implementation writes out the name of the recognized command
 // to the error console. Real applications will want to take some custom
 // action instead, and should implement their own versions of this function.
 void RespondToCommand(int32_t current_time, const char* found_command,
-                      float score, bool is_new_command) {
+                      float score, bool is_new_command) 
+{
   uint8_t command_index;
-  if (is_new_command) {
+  QueueHandle_t locToSend;
+
+  locToSend = AppGetQueue();
+  if (is_new_command) 
+  {
     MicroPrintf("Heard %s (%.4f) @%dms", found_command, score, current_time);
     for(command_index = 0; command_index < kCategoryCount; command_index++) 
     {
-      if (strcmp(found_command, kCategoryLabels[command_index]) == 0) {
+      if (strcmp(found_command, kCategoryLabels[command_index]) == 0) 
+      {
+        xQueueSend(locToSend, &command_index, pdMS_TO_TICKS(100));
         break;
       }
     }
+  }
 }

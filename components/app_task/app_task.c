@@ -62,6 +62,23 @@
  * These macros are local to this translation unit.
  */
 
+ /**
+ * @brief Default stack size for the APPLICATION task (example).
+ */
+#define APP_TASK_STACK_SIZE    (100U)
+
+/**
+ * @brief Default priority for the APPLICATION task (example).
+ */
+#define APP_TASK_PRIORITY      (5U)
+
+/**
+ * @brief Default name for the task (example).
+ */
+#define APP_TASK_NAME          "app_task"
+
+#define APP_WAIT_QUEUE 50 /* ms, normal wait time for the queue */
+
 /*==============================================================================
  3. Internal Typedefs
 ==============================================================================*/
@@ -140,10 +157,17 @@ void AppTaskInit(void)
 {
 	/* Queue holds up to 2 messages of type queue_msg_t */
 	appVoiceQueue = xQueueCreate(1, 1);
-	if (appVoiceQueue == NULL) {
-		ESP_LOGE(TAG, "Failed to create queue");
-		return false;
-	}
+
+	/* Per il task MicroROS (Task 2) */
+	xTaskCreatePinnedToCore(
+		(TaskFunction_t)&AppTask,       /* Nome della funzione del task */
+		APP_TASK_NAME,      /* Nome del task */
+		APP_TASK_STACK_SIZE,      /* Dimensione dello stack */
+		NULL,                /* Parametri del task */
+		APP_TASK_PRIORITY,        /* Priorità del task */
+		NULL,    /* Puntatore all'handle del task */
+		0                    /* PIN TO CORE 0 */
+	);
 }
 
 
@@ -158,7 +182,30 @@ void AppTaskInit(void)
  */
 void AppTask(void *arg)
 {
+	uint8_t recv;
+	voice_ass_msg__msg__VoiceAssMsg msg;
+	QueueHandle_t locToSend;
 
+	locToSend = RosGetQueue();
+
+	while(1)
+	{
+		if (xQueueReceive(appVoiceQueue, &recv, pdMS_TO_TICKS(APP_WAIT_QUEUE)) == pdPASS)
+		{
+			msg.voice_cmd = recv;
+			xQueueSend(locToSend, &msg, pdMS_TO_TICKS(APP_WAIT_QUEUE));
+		}
+	}
+}
+
+/**
+ * @brief Get the queue handle used to send messages to the application task.
+ *
+ * @return QueueHandle_t Handle to the message queue.
+ */
+QueueHandle_t AppGetQueue(void)
+{
+    return appVoiceQueue;
 }
 
 /*==============================================================================
