@@ -27,7 +27,7 @@ limitations under the License.
 #include "app_task.h"
 #include "uros_network_interfaces.h"
 
-#define STACK_SIZE_TF (8 * 1024)
+#define STACK_SIZE_TF (32 * 1024)
 #define PRIORITA_TF 8
 
 void tf_main(void) {

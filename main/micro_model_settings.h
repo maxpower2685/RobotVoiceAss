@@ -44,5 +44,12 @@ constexpr const char* kCategoryLabels[kCategoryCount] = {
     "trasla",
     "veloce"
 };
+// constexpr int kCategoryCount = 4;
+// constexpr const char* kCategoryLabels[kCategoryCount] = {
+//     "silence",
+//     "unknown",
+//     "porcodio",
+//     "birra"
+// };
 
 #endif  // TENSORFLOW_LITE_MICRO_EXAMPLES_MICRO_SPEECH_MICRO_MODEL_SETTINGS_H_

@@ -80,7 +80,7 @@
 /**
  * @brief Default stack size for the ROS task (example).
  */
-#define ROS_TASK_STACK_SIZE    (15000U)
+#define ROS_TASK_STACK_SIZE    (16384U)
 
 /**
  * @brief Default priority for the ROS task (example).
@@ -269,16 +269,10 @@ static void Ros2Mgm(void)
 
 		case ROS2_AGENT_DISCONNECTED:
 			/* Handle disconnection */
-			if(Ros2MgmAgentDisconnected() == ROS2_OK)
-			{
-				ros2_sts = ROS2_WAITING_AGENT;
-				vTaskDelay(pdMS_TO_TICKS(ROS2_TASK_N_DELAY)); /* Normal delay */
-			}
-			else
-			{
-				ros2_sts = ROS2_INIT;
-				vTaskDelay(pdMS_TO_TICKS(ROS2_WAIT_TO_RETRY)); /* Wait 2 seconds before retrying */
-			}
+			(void)Ros2MgmAgentDisconnected();
+			ros2_sts = ROS2_WAITING_AGENT;
+			vTaskDelay(pdMS_TO_TICKS(ROS2_TASK_N_DELAY)); /* Normal delay */
+
 			break;
 
 		default:
@@ -321,13 +315,16 @@ static e_Ros2Err_t Ros2MgmRun(void)
 	if (xQueueReceive(ros2Queue, &voice_msg, pdMS_TO_TICKS(ROS2_WAIT_QUEUE)) == pdPASS) 
 	{
 		/* Message received successfully */
+		/* Publish the message if received */
+		if((rcl_publish(&ros2Publisher, &voice_msg, NULL) != RCL_RET_OK))
+		{
+			locRet = ROS2_NOK;
+		}
 	}
 
-	/* Publish the message if received */
-    if((rcl_publish(&ros2Publisher, &voice_msg, NULL) != RCL_RET_OK))
-	{
-		locRet = ROS2_NOK;
-	}
+
+
+	rclc_executor_spin_some(&ros2Executor, RCL_MS_TO_NS(ROS2_MIN_TIME_MESSAGE));
 
 	vTaskDelay(pdMS_TO_TICKS(ROS2_MIN_TIME_MESSAGE)); /* wait 10ms */
 

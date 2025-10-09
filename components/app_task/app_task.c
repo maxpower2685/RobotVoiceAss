@@ -65,7 +65,7 @@
  /**
  * @brief Default stack size for the APPLICATION task (example).
  */
-#define APP_TASK_STACK_SIZE    (100U)
+#define APP_TASK_STACK_SIZE    (2048)
 
 /**
  * @brief Default priority for the APPLICATION task (example).

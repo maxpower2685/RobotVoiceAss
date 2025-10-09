@@ -31,6 +31,9 @@ limitations under the License.
 #include "tensorflow/lite/micro/micro_interpreter.h"
 #include "tensorflow/lite/micro/micro_log.h"
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+#include "esp_heap_caps.h"
+#include "esp_system.h"
+#include "esp_timer.h" // Necessario per esp_timer_get_time()
 
 // Globals, used for compatibility with Arduino-style sketches.
 namespace {
@@ -44,14 +47,27 @@ int32_t previous_time = 0;
 // Create an area of memory to use for input, output, and intermediate arrays.
 // The size of this will depend on the model you're using, and may need to be
 // determined by experimentation.
-constexpr int kTensorArenaSize = 80 * 1024;
-uint8_t tensor_arena[kTensorArenaSize];
+constexpr int kTensorArenaSize = 1024 * 1024;
+//uint8_t tensor_arena[kTensorArenaSize];
+uint8_t* tensor_arena = NULL; 
 int8_t feature_buffer[kFeatureElementCount];
 int8_t* model_input_buffer = nullptr;
 }  // namespace
 
 // The name of this function is important for Arduino compatibility.
 void setup() {
+
+  tensor_arena = (uint8_t *)heap_caps_malloc(
+        kTensorArenaSize, 
+        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT 
+    );
+
+    if (tensor_arena == NULL) {
+        printf("FATAL ERROR: Impossibile allocare la Tensor Arena nella PSRAM! Dimensioni richieste: %lu bytes\n", (unsigned long)kTensorArenaSize);
+        // Resetta o blocca
+        esp_restart(); 
+    }
+
   // Map the model into a usable data structure. This doesn't involve any
   // copying or parsing, it's a very lightweight operation.
   model = tflite::GetModel(g_model);
@@ -124,6 +140,8 @@ void setup() {
 
 // The name of this function is important for Arduino compatibility.
 void loop() {
+ 
+
   // Fetch the spectrogram for the current time.
   const int32_t current_time = LatestAudioTimestamp();
   int how_many_new_slices = 0;
@@ -147,6 +165,8 @@ void loop() {
 
   // Run the model on the spectrogram input and make sure it succeeds.
   TfLiteStatus invoke_status = interpreter->Invoke();
+ 
+
   if (invoke_status != kTfLiteOk) {
     MicroPrintf( "Invoke failed");
     return;
@@ -169,7 +189,7 @@ void loop() {
       max_idx = i; // update category
     }
   }
-  if (max_result > 0.95f) {
+  if (max_result > 0.0f) {
     MicroPrintf("Detected %7s, score: %.2f", kCategoryLabels[max_idx],
         static_cast<double>(max_result));
   }
